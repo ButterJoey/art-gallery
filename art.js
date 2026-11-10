@@ -21,8 +21,8 @@
   - depicted:    (optional) when the event/scene shown happened, e.g. "1815",
                  "325 BC" or a full date like "May 29, 1453".
                  Shown as a small badge on the gallery tile.
-  - featured:    (optional) true = this piece slides in behind the Veni Vidi intro
-                 and gets a large "Featured" tile. Only one piece should have it.
+  - featured:    (optional) true = this piece slides in behind the Veni Vidi intro.
+                 Only one piece should have it.
   - medium:      what it's made of/with (e.g. "Oil on canvas", "Watercolor", "Lithograph")
   - tags:        an array of category labels, e.g. ["Napoleonic Wars"].
                  These drive the era menu (see ERA_MENU at the bottom of this file).

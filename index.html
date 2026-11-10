@@ -20,9 +20,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="intro-active">
+<body class="gallery-page intro-active">
 
-  <!-- Intro / hero. main.js steps it through the animation by adding classes. -->
+  <!-- Intro / hero. intro.js steps it through the animation by adding classes. -->
   <header id="intro" class="intro">
     <div class="intro-panel"></div>
     <div class="intro-art">
@@ -32,10 +32,6 @@
 
     <h1 class="intro-word vv-mark" aria-label="Veni Vidi"><span class="vv-rule"></span><span class="vv-line"><span>VENI</span><svg class="vv-chev" viewBox="0 0 120 116" aria-hidden="true"><polygon points="0,0 60,70 120,0 109.5,0 66.6,50 23.7,0"></polygon><polygon points="0,46 60,116 120,46 109.5,46 66.6,96 23.7,46"></polygon></svg><span>VIDI</span></span><span class="vv-rule"></span></h1>
 
-    <nav id="era-nav" class="era-nav" aria-label="Filter by era">
-      <!-- Era buttons are inserted here by main.js -->
-    </nav>
-
     <div class="intro-caption">
       <button id="intro-featured" class="intro-featured" type="button">
         <span class="intro-featured-label">Featured piece</span>
@@ -43,13 +39,22 @@
       </button>
       <div class="intro-actions">
         <button id="intro-enter" class="intro-enter" type="button">Enter gallery ↓</button>
-        <button id="intro-replay" class="intro-replay" type="button">↺ Replay intro</button>
       </div>
     </div>
   </header>
 
-  <div class="controls">
-    <a href="timeline.html" class="page-link">View as timeline →</a>
+  <header class="site-header">
+    <a href="index.html" class="site-logo vv-mark" aria-label="Veni Vidi home"><span class="vv-rule"></span><span class="vv-line"><span>VENI</span><svg class="vv-chev" viewBox="0 0 120 116" aria-hidden="true"><polygon points="0,0 60,70 120,0 109.5,0 66.6,50 23.7,0"></polygon><polygon points="0,46 60,116 120,46 109.5,46 66.6,96 23.7,46"></polygon></svg><span>VIDI</span></span><span class="vv-rule"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="#gallery">Gallery</a>
+      <a href="#timeline">Timeline</a>
+    </nav>
+  </header>
+
+  <div id="gallery" class="controls">
+    <nav id="era-nav" class="era-nav" aria-label="Filter by era">
+      <!-- Era buttons are inserted here by gallery.js -->
+    </nav>
     <input
       type="text"
       id="search-input"
@@ -60,11 +65,34 @@
   </div>
 
   <main>
-    <div id="gallery-grid" class="gallery-grid">
-      <!-- Artwork tiles are inserted here by main.js -->
+    <div id="gallery-wall" class="gallery-wall">
+      <!-- Artwork tiles are inserted here by gallery.js -->
     </div>
     <p id="no-results" class="no-results" hidden>No pieces match your search.</p>
   </main>
+
+  <section id="timeline" class="timeline">
+    <section class="tl-head">
+      <h2 class="tl-heading">Through the ages</h2>
+      <p id="tl-summary" class="tl-summary"></p>
+    </section>
+
+    <div class="tl-bar">
+      <nav id="tl-rail" class="tl-rail" aria-label="Jump to era">
+        <!-- Era links are inserted here by timeline.js -->
+      </nav>
+      <div class="tl-order" role="group" aria-label="Order">
+        <span class="tl-order-label">Order</span>
+        <button type="button" id="order-newest" aria-pressed="true">Newest first</button>
+        <button type="button" id="order-oldest" aria-pressed="false">Oldest first</button>
+      </div>
+      <div class="tl-progress" aria-hidden="true"><span id="tl-progress-fill"></span></div>
+    </div>
+
+    <div id="tl-track" class="tl-track">
+      <!-- Era bands and pieces are inserted here by timeline.js -->
+    </div>
+  </section>
 
   <!-- Modal / lightbox -->
   <div id="modal-overlay" class="modal-overlay" hidden>
@@ -92,6 +120,8 @@
   <script src="art.js"></script>
   <script src="modal.js"></script>
   <script src="footer.js"></script>
-  <script src="main.js"></script>
+  <script src="gallery.js"></script>
+  <script src="timeline.js"></script>
+  <script src="intro.js"></script>
 </body>
 </html>

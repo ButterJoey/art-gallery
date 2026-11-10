@@ -1,5 +1,5 @@
 /*
-  Builds the site footer (shared by the gallery and timeline pages) inside
+  Builds the site footer (on the home page) inside
   <footer id="site-footer">. Era links come from ERA_MENU in art.js, so they
   stay in sync with the gallery menu. To change the wording, edit FOOTER below.
 */
@@ -35,8 +35,8 @@ const FOOTER = {
       <nav class="footer-col" aria-label="Footer">
         <h2>Explore</h2>
         <ul>
-          <li><a href="index.html">Gallery</a></li>
-          <li><a href="timeline.html">Timeline</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#timeline">Timeline</a></li>
         </ul>
       </nav>
       <nav class="footer-col" aria-label="Eras">

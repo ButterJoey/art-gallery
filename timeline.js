@@ -1,8 +1,8 @@
 /*
-  Builds the timeline page: every piece placed at the year it DEPICTS,
-  grouped into eras, with a bar showing how long after (or before) the
-  event the piece was made. All data comes from art.js — pieces without
-  a "depicted" year are listed at the end under "Date unknown".
+  Builds the timeline, below the gallery on the home page: every piece placed at the year it
+  DEPICTS, centered down one long rail and grouped into eras, with a bar showing
+  how long after (or before) the event the piece was made. All data comes from
+  art.js — pieces without a "depicted" year go at the end under "Date unknown".
 */
 
 const ERAS = [
@@ -17,8 +17,9 @@ const ERAS = [
 const UNDATED = { id: "undated", name: "Date unknown" };
 const GAP_BAR_MAX_YEARS = 300; // bars stop growing past this many years
 
+const track = document.getElementById("tl-track");
 const rail = document.getElementById("tl-rail");
-const sections = document.getElementById("tl-sections");
+const progressFill = document.getElementById("tl-progress-fill");
 const summary = document.getElementById("tl-summary");
 const orderNewest = document.getElementById("order-newest");
 const orderOldest = document.getElementById("order-oldest");
@@ -89,24 +90,22 @@ function renderEntry(item, list) {
   if (label) {
     const frac = Math.min(Math.abs(item.madeYear - item.eventYear) / GAP_BAR_MAX_YEARS, 1);
     bar = `
-      <div class="tl-gap">
-        <div class="tl-gap-ends"><span>Event ${art.depicted}</span><span>Made ${art.year}</span></div>
-        <div class="tl-gap-track" style="--gap: ${(frac * 100).toFixed(1)}%"><span class="tl-gap-start"></span><span class="tl-gap-fill"></span><span class="tl-gap-end"></span></div>
+      <span class="tl-gap">
+        <span class="tl-gap-end-label">Event ${art.depicted}</span>
+        <span class="tl-gap-track" style="--gap: ${(frac * 100).toFixed(1)}%"><span class="tl-gap-start"></span><span class="tl-gap-fill"></span><span class="tl-gap-end"></span></span>
+        <span class="tl-gap-end-label">Made ${art.year}</span>
         <span class="tl-gap-label">${label}</span>
-      </div>`;
+      </span>`;
   }
 
   entry.innerHTML = `
-    <div class="tl-when">
-      <div class="tl-year">${item.eventYear === null ? "—" : formatYear(item.eventYear)}</div>
-      ${art.depicted && art.depicted !== formatYear(item.eventYear) ? `<div class="tl-date">${art.depicted}</div>` : ""}
-    </div>
-    <div class="tl-thumb"><img src="${art.image}" alt="" loading="lazy"></div>
-    <div class="tl-info">
-      <span class="tl-title">${art.title}</span>
-      <span class="tl-meta">${art.artist}${art.medium ? " · " + art.medium : ""}</span>
-      ${bar}
-    </div>
+    <span class="tl-dot" aria-hidden="true"></span>
+    <span class="tl-year">${item.eventYear === null ? "—" : formatYear(item.eventYear)}</span>
+    ${art.depicted && art.depicted !== formatYear(item.eventYear) ? `<span class="tl-date">${art.depicted}</span>` : ""}
+    <span class="tl-art"><img src="${art.image}" alt="" loading="lazy"></span>
+    <span class="tl-title">${art.title}</span>
+    <span class="tl-meta">${art.artist}${art.medium ? " · " + art.medium : ""}</span>
+    ${bar}
   `;
 
   const img = entry.querySelector("img");
@@ -133,56 +132,89 @@ function render() {
     group.items.push(item);
   });
 
-  rail.innerHTML = `<span class="tl-rail-label">Jump to</span>`;
-  sections.innerHTML = "";
+  rail.innerHTML = "";
+  track.innerHTML = "";
 
   groups.forEach(({ era, items: eraItems }) => {
     const link = document.createElement("a");
     link.href = `#${era.id}`;
     link.dataset.era = era.id;
-    link.innerHTML = `${era.name}<span>${eraItems.length}</span>`;
+    link.textContent = era.name;
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      history.replaceState(null, "", `#${era.id}`);
+      jumpToEra(era.id);
+    });
     rail.appendChild(link);
 
     const section = document.createElement("section");
     section.className = "tl-era";
     section.id = era.id;
     section.innerHTML = `
-      <div class="tl-era-head">
-        <h2>${era.name}</h2>
-        <span>${eraItems.length} piece${eraItems.length === 1 ? "" : "s"}</span>
+      <div class="tl-era-band">
+        <h3>${era.name}</h3>
       </div>
     `;
     eraItems.forEach((item) => section.appendChild(renderEntry(item, list)));
-    sections.appendChild(section);
+    track.appendChild(section);
   });
 
-  watchActiveEra();
+  update();
 }
 
-/* Underline the era in the rail that's currently on screen */
-let observer = null;
-function setActiveEra(id) {
+/* ---------- Jumping to an era ---------- */
+
+// Paintings load as they near the screen and push the page down as they arrive,
+// so after a jump the era is held in place until they've settled.
+let heldEra = null;
+let holdTimer = null;
+
+function jumpToEra(id) {
+  heldEra = document.getElementById(id);
+  if (!heldEra) return;
+  heldEra.scrollIntoView({ behavior: "instant" });
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => (heldEra = null), 2500);
+}
+
+track.addEventListener("load", () => {
+  if (heldEra) heldEra.scrollIntoView({ behavior: "instant" });
+}, true);
+
+["wheel", "touchstart", "keydown"].forEach((type) =>
+  window.addEventListener(type, () => (heldEra = null), { passive: true })
+);
+
+/* ---------- Progress line + current era ---------- */
+
+function update() {
+  const box = track.getBoundingClientRect();
+  const travel = box.height - window.innerHeight;
+  const done = travel > 0 ? Math.min(Math.max(-box.top / travel, 0), 1) : 0;
+  progressFill.style.width = `${done * 100}%`;
+
+  // Underline the era that has reached the upper part of the window
+  const sections = [...track.querySelectorAll(".tl-era")];
+  const reached = sections.filter((s) => s.getBoundingClientRect().top <= window.innerHeight * 0.4);
+  const active = (reached[reached.length - 1] || sections[0] || {}).id;
   rail.querySelectorAll("a").forEach((a) => {
-    if (a.dataset.era === id) a.setAttribute("aria-current", "true");
+    if (a.dataset.era === active) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   });
 }
 
-function watchActiveEra() {
-  if (observer) observer.disconnect();
-  const first = sections.querySelector(".tl-era");
-  if (first) setActiveEra(first.id);
-  if (!("IntersectionObserver" in window)) return;
-  observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) setActiveEra(e.target.id);
-      });
-    },
-    { rootMargin: "-30% 0px -60% 0px" }
-  );
-  sections.querySelectorAll(".tl-era").forEach((s) => observer.observe(s));
+let ticking = false;
+function requestUpdate() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    update();
+  });
 }
+
+window.addEventListener("scroll", requestUpdate, { passive: true });
+window.addEventListener("resize", requestUpdate);
 
 function setOrder(newest) {
   newestFirst = newest;

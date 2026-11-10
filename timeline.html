@@ -2,79 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Timeline · Veni Vidi</title>
-
-<!-- Social preview (shows up when the link is shared in iMessage, Discord, etc.) -->
-<meta name="description" content="Every piece in Veni Vidi, placed at the moment it depicts.">
-<meta property="og:title" content="Timeline · Veni Vidi">
-<meta property="og:description" content="Every piece in Veni Vidi, placed at the moment it depicts.">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Timeline · Veni Vidi">
-<meta name="twitter:description" content="Every piece in Veni Vidi, placed at the moment it depicts.">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Hanken+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<title>Veni Vidi</title>
+<meta http-equiv="refresh" content="0; url=index.html#timeline">
+<link rel="canonical" href="index.html#timeline">
+<script>location.replace("index.html" + (location.hash || "#timeline"));</script>
 </head>
-<body class="timeline-page">
-
-  <header class="tl-banner">
-    <a href="index.html" class="tl-word vv-mark" aria-label="Veni Vidi home"><span class="vv-rule"></span><span class="vv-line"><span>VENI</span><svg class="vv-chev" viewBox="0 0 120 116" aria-hidden="true"><polygon points="0,0 60,70 120,0 109.5,0 66.6,50 23.7,0"></polygon><polygon points="0,46 60,116 120,46 109.5,46 66.6,96 23.7,46"></polygon></svg><span>VIDI</span></span><span class="vv-rule"></span></a>
-    <nav class="site-nav" aria-label="Site">
-      <a href="index.html">Gallery</a>
-      <a href="timeline.html" aria-current="page">Timeline</a>
-    </nav>
-    <div class="tl-banner-text">
-      <h1 class="tl-heading">Through the ages</h1>
-      <p id="tl-summary" class="tl-summary"></p>
-    </div>
-  </header>
-
-  <div class="tl-order" role="group" aria-label="Order">
-    <span class="tl-order-label">Order</span>
-    <button type="button" id="order-newest" aria-pressed="true">Newest first</button>
-    <button type="button" id="order-oldest" aria-pressed="false">Oldest first</button>
-  </div>
-
-  <div class="tl-layout">
-    <nav id="tl-rail" class="tl-rail" aria-label="Jump to era">
-      <!-- Era links are inserted here by timeline.js -->
-    </nav>
-    <main id="tl-sections" class="tl-sections">
-      <!-- Era sections are inserted here by timeline.js -->
-    </main>
-  </div>
-
-  <!-- Modal / lightbox -->
-  <div id="modal-overlay" class="modal-overlay" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button id="modal-close" class="modal-close" aria-label="Close">&times;</button>
-      <button id="modal-prev" class="modal-nav modal-prev" aria-label="Previous artwork">&#8249;</button>
-      <button id="modal-next" class="modal-nav modal-next" aria-label="Next artwork">&#8250;</button>
-      <div class="modal-content">
-        <div class="modal-image-wrap">
-          <img id="modal-image" src="" alt="">
-        </div>
-        <div class="modal-text">
-          <h2 id="modal-title"></h2>
-          <p id="modal-meta" class="modal-meta"></p>
-          <div id="modal-description" class="modal-description"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <footer id="site-footer" class="site-footer">
-    <!-- Filled in by footer.js -->
-  </footer>
-
-  <script src="art.js"></script>
-  <script src="modal.js"></script>
-  <script src="footer.js"></script>
-  <script src="timeline.js"></script>
+<body>
+  <p>The timeline has moved to the <a href="index.html#timeline">home page</a>.</p>
 </body>
 </html>
