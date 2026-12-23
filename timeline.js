@@ -1,6 +1,6 @@
 /*
   Builds the timeline, below the gallery on the home page: every piece placed at the year it
-  DEPICTS, centered down one long rail and grouped into eras, with a bar showing
+  DEPICTS, centered down one long rail and grouped by era (reachable from the sticky bar), with a bar showing
   how long after (or before) the event the piece was made. All data comes from
   art.js — pieces without a "depicted" year go at the end under "Date unknown".
 */
@@ -150,11 +150,7 @@ function render() {
     const section = document.createElement("section");
     section.className = "tl-era";
     section.id = era.id;
-    section.innerHTML = `
-      <div class="tl-era-band">
-        <h3>${era.name}</h3>
-      </div>
-    `;
+    section.setAttribute("aria-label", era.name);
     eraItems.forEach((item) => section.appendChild(renderEntry(item, list)));
     track.appendChild(section);
   });

@@ -82,13 +82,13 @@ function setupIntro() {
   introFeaturedTitle.textContent =
     `${FEATURED.title} — ${FEATURED.artist}${FEATURED.year ? ", " + FEATURED.year : ""}`;
 
-  // A link straight to a section (#timeline, #medieval) or an era filter
-  // (?era=Medieval) skips the intro too.
-  const deepLink = location.hash || new URLSearchParams(location.search).has("era");
-  if (prefersReducedMotion() || cameFromThisSite() || deepLink) {
+  if (prefersReducedMotion() || cameFromThisSite()) {
     settleIntro({ animate: false });
     if (location.hash) jumpToEra(location.hash.slice(1));
   } else {
+    // Browsing the timeline leaves a tag like #c19 in the address. Drop it so
+    // a refresh or bookmark still opens with the intro, from the top.
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     playIntro();
   }
 

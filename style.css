@@ -758,27 +758,6 @@ body:has(.modal-overlay:not([hidden])) .float-track {
   scroll-margin-top: 62px;
 }
 
-/* Era divider: a full-width band, with the rail picking up again below it */
-.tl-era-band {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: clamp(40px, 6vw, 72px) 24px;
-  background: var(--panel);
-  color: var(--bg-page);
-  text-align: center;
-}
-
-.tl-era-band h3 {
-  margin: 0;
-  font-weight: 800;
-  font-size: clamp(40px, 7vw, 104px);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-}
-
 /* One piece, centered: rail, dot, year, painting, then its details */
 .tl-entry {
   position: relative;
