@@ -6,18 +6,17 @@
   in modal.js.
 */
 
-const ROW_COUNT = 3;
-const ROW_SECONDS = [110, 135, 120]; // one full loop of each row; higher = slower
-// A varied rhythm: each piece gets a size and a drop, repeating along the wall
-const SIZES = [1, 0.8, 1.12, 0.88, 1.05, 0.76];
-const DROPS = [0, 56, 14, 72, 30, 48];
-const MENU = (typeof ERA_MENU !== "undefined" ? ERA_MENU : []).concat([{ label: "All", tags: null }]);
+const ROW_COUNT = 2;
+const ROW_SECONDS = [180, 210]; // one full loop of each row; higher = slower
+const MENU = [{ label: "All", tags: null }].concat(typeof ERA_MENU !== "undefined" ? ERA_MENU : []);
 
 const eraNav = document.getElementById("era-nav");
 
 const wall = document.getElementById("gallery-wall");
 const noResults = document.getElementById("no-results");
 const searchInput = document.getElementById("search-input");
+const searchBar = document.getElementById("search-bar");
+const searchToggle = document.getElementById("search-toggle");
 
 let searchTerm = "";
 let activeEra = "All";
@@ -34,7 +33,7 @@ function renderEraNav() {
     btn.setAttribute("aria-pressed", String(item.label === activeEra));
     btn.addEventListener("click", () => {
       activeEra = item.label;
-      renderEraNav();
+      eraNav.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
       renderWall();
     });
     eraNav.appendChild(btn);
@@ -64,12 +63,10 @@ function getVisibleList() {
   return list;
 }
 
-function renderTile(art, list, index, { copy = false } = {}) {
+function renderTile(art, list, { copy = false } = {}) {
   const tile = document.createElement("button");
   tile.type = "button";
   tile.className = "art-tile";
-  tile.style.setProperty("--size", SIZES[index % SIZES.length]);
-  tile.style.setProperty("--drop", `${DROPS[index % DROPS.length]}px`);
   tile.setAttribute("aria-label", `View ${art.title} by ${art.artist}`);
   if (copy) {
     // Repeats exist only to make the loop seamless, so keyboards and screen readers skip them
@@ -79,8 +76,10 @@ function renderTile(art, list, index, { copy = false } = {}) {
 
   tile.innerHTML = `
     <img src="${art.image}" alt="">
-    <span class="art-tile-title">${art.title}</span>
-    ${art.depicted ? `<span class="art-tile-badge">${art.depicted}</span>` : ""}
+    <span class="art-tile-label">
+      <span class="art-tile-title">${art.title}</span>
+      ${art.depicted ? `<span class="art-tile-year">${art.depicted}</span>` : ""}
+    </span>
   `;
 
   const img = tile.querySelector("img");
@@ -105,8 +104,8 @@ function renderFloating() {
     // Four copies of the row: the animation slides by exactly half the track
     // (two copies), so the loop is seamless and still fills very wide screens.
     for (let copy = 0; copy < 4; copy++) {
-      pieces.forEach((art, i) => {
-        track.appendChild(renderTile(art, PIECES, i + r * 2, { copy: copy > 0 }));
+      pieces.forEach((art) => {
+        track.appendChild(renderTile(art, PIECES, { copy: copy > 0 }));
       });
     }
     row.appendChild(track);
@@ -116,7 +115,7 @@ function renderFloating() {
 
 function renderStill(list) {
   wall.className = "gallery-wall";
-  list.forEach((art, i) => wall.appendChild(renderTile(art, list, i)));
+  list.forEach((art) => wall.appendChild(renderTile(art, list)));
 }
 
 function renderWall() {
@@ -146,30 +145,29 @@ searchInput.addEventListener("input", (e) => {
   renderWall();
 });
 
-/* ---------- Era links (footer, or arriving from another page) ---------- */
+/* ---------- Search bar (opened from the header) ---------- */
 
-function showEra(label) {
-  if (!MENU.some((m) => m.label === label)) return;
-  activeEra = label;
-  renderEraNav();
-  renderWall();
+function toggleSearch(open) {
+  searchBar.hidden = !open;
+  searchToggle.setAttribute("aria-expanded", String(open));
+  searchToggle.setAttribute("aria-label", open ? "Close search" : "Search");
+  if (open) {
+    searchInput.focus();
+  } else if (searchTerm) {
+    searchInput.value = "";
+    searchTerm = "";
+    renderWall();
+  }
 }
 
-function scrollToGallery() {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const behavior = reduced ? "auto" : "smooth";
-  document.querySelector(".controls").scrollIntoView({ behavior, block: "start" });
-}
-
-// Footer era links filter in place instead of reloading the page
-document.getElementById("site-footer").addEventListener("click", (e) => {
-  const link = e.target.closest("a[data-era]");
-  if (!link) return;
-  e.preventDefault();
-  showEra(link.dataset.era);
-  history.replaceState(null, "", "?era=" + encodeURIComponent(link.dataset.era));
-  scrollToGallery();
+searchToggle.addEventListener("click", () => toggleSearch(searchBar.hidden));
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  toggleSearch(false);
+  searchToggle.focus();
 });
+
+/* ---------- Era from the address ---------- */
 
 // index.html?era=Napoleonic → open with that era selected
 const eraFromUrl = new URLSearchParams(location.search).get("era");

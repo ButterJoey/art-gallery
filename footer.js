@@ -1,13 +1,9 @@
 /*
-  Builds the site footer (on the home page) inside
-  <footer id="site-footer">. Era links come from ERA_MENU in art.js, so they
-  stay in sync with the gallery menu. To change the wording, edit FOOTER below.
+  Builds the site footer (on the home page) inside <footer id="site-footer">:
+  the recommendation form, the Veni Vidi wordmark and the small print.
 */
 
 const FOOTER = {
-  statement: "Pieces I love, with my own thoughts on each piece.",
-  updated: "Updated Weekly",
-
   // Recommendation form. Submissions go through Formspree (formspree.io) and
   // arrive in your inbox. Paste your form's ID here: the part after /f/ in
   // the endpoint, e.g. "https://formspree.io/f/xyzabcd" → "xyzabcd".
@@ -18,32 +14,9 @@ const FOOTER = {
   const footer = document.getElementById("site-footer");
   if (!footer) return;
 
-  const count = PIECES.length;
-  const eras = typeof ERA_MENU !== "undefined" ? ERA_MENU : [];
   const year = new Date().getFullYear();
 
-  const eraLinks = eras
-    .map((era) => `<li><a href="index.html?era=${encodeURIComponent(era.label)}" data-era="${era.label}">${era.label}</a></li>`)
-    .join("");
-
   footer.innerHTML = `
-    <div class="footer-top">
-      <div class="footer-statement">
-        <p class="footer-lede">${FOOTER.statement}</p>
-        <p class="footer-count">${count} piece${count === 1 ? "" : "s"} in the collection · ${FOOTER.updated}</p>
-      </div>
-      <nav class="footer-col" aria-label="Footer">
-        <h2>Explore</h2>
-        <ul>
-          <li><a href="#gallery">Gallery</a></li>
-          <li><a href="#timeline">Timeline</a></li>
-        </ul>
-      </nav>
-      <nav class="footer-col" aria-label="Eras">
-        <h2>Eras</h2>
-        <ul>${eraLinks}</ul>
-      </nav>
-    </div>
     <section class="footer-recommend" aria-labelledby="recommend-heading">
       <div class="recommend-intro">
         <h2 id="recommend-heading">Recommend a piece</h2>

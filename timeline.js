@@ -1,8 +1,9 @@
 /*
-  Builds the timeline, below the gallery on the home page: every piece placed at the year it
-  DEPICTS, centered down one long rail and grouped by era (reachable from the sticky bar), with a bar showing
-  how long after (or before) the event the piece was made. All data comes from
-  art.js — pieces without a "depicted" year go at the end under "Date unknown".
+  Builds the timeline, below the gallery on the home page: every piece placed at
+  the year it DEPICTS, on alternating sides of one long line and grouped by era
+  (reachable from the sticky bar). The piece marked featured in art.js gets a
+  large centered spot. All data comes from art.js — pieces without a "depicted"
+  year go at the end under "Date unknown".
 */
 
 const ERAS = [
@@ -15,14 +16,12 @@ const ERAS = [
   { id: "antiquity", name: "Antiquity", from: -Infinity, to: 500 },
 ];
 const UNDATED = { id: "undated", name: "Date unknown" };
-const GAP_BAR_MAX_YEARS = 300; // bars stop growing past this many years
 
 const track = document.getElementById("tl-track");
 const rail = document.getElementById("tl-rail");
 const progressFill = document.getElementById("tl-progress-fill");
 const summary = document.getElementById("tl-summary");
-const orderNewest = document.getElementById("order-newest");
-const orderOldest = document.getElementById("order-oldest");
+const orderButton = document.getElementById("tl-order");
 
 let newestFirst = true;
 
@@ -48,7 +47,7 @@ function gapLabel(art) {
   if (art.eventYear === null || art.madeYear === null) return "";
   const gap = art.madeYear - art.eventYear;
   if (gap === 0) return "Made the same year";
-  const years = Math.abs(gap).toLocaleString("en-US") + (Math.abs(gap) === 1 ? " yr" : " yrs");
+  const years = Math.abs(gap).toLocaleString("en-US") + (Math.abs(gap) === 1 ? " year" : " years");
   return gap > 0 ? `Made ${years} later` : `Made ${years} before`;
 }
 
@@ -73,44 +72,41 @@ function sortedItems() {
 function renderSummary() {
   const years = DATED.map((d) => d.eventYear).filter((y) => y !== null);
   const range = years.length
-    ? ` · ${formatYear(Math.min(...years))} → ${formatYear(Math.max(...years))}`
+    ? `, from ${formatYear(Math.min(...years))} to ${formatYear(Math.max(...years))}`
     : "";
   summary.textContent = `${PIECES.length} piece${PIECES.length === 1 ? "" : "s"}${range}`;
 }
 
-function renderEntry(item, list) {
+function renderEntry(item, list, side) {
   const { art } = item;
   const entry = document.createElement("button");
   entry.type = "button";
-  entry.className = "tl-entry";
+  entry.className = `tl-entry is-${side}`;
   entry.setAttribute("aria-label", `View ${art.title} by ${art.artist}`);
 
-  const label = gapLabel(item);
-  let bar = "";
-  if (label) {
-    const frac = Math.min(Math.abs(item.madeYear - item.eventYear) / GAP_BAR_MAX_YEARS, 1);
-    bar = `
-      <span class="tl-gap">
-        <span class="tl-gap-end-label">Event ${art.depicted}</span>
-        <span class="tl-gap-track" style="--gap: ${(frac * 100).toFixed(1)}%"><span class="tl-gap-start"></span><span class="tl-gap-fill"></span><span class="tl-gap-end"></span></span>
-        <span class="tl-gap-end-label">Made ${art.year}</span>
-        <span class="tl-gap-label">${label}</span>
-      </span>`;
-  }
+  const made = madeDate(art);
+  const year = item.eventYear === null ? "—" : formatYear(item.eventYear);
+  const details = [art.medium, gapLabel(item)].filter(Boolean).join(" · ");
 
   entry.innerHTML = `
-    <span class="tl-dot" aria-hidden="true"></span>
-    <span class="tl-year">${item.eventYear === null ? "—" : formatYear(item.eventYear)}</span>
-    ${art.depicted && art.depicted !== formatYear(item.eventYear) ? `<span class="tl-date">${art.depicted}</span>` : ""}
     <span class="tl-art"><img src="${art.image}" alt="" loading="lazy"></span>
-    <span class="tl-title">${art.title}</span>
-    <span class="tl-meta">${art.artist}${art.medium ? " · " + art.medium : ""}</span>
-    ${bar}
+    <span class="tl-dot" aria-hidden="true"></span>
+    <span class="tl-label">
+      <span class="tl-year">${year}</span>
+      ${art.depicted && art.depicted !== year ? `<span class="tl-meta">${art.depicted}</span>` : ""}
+      <span class="tl-title">${art.title}</span>
+      <span class="tl-meta">${art.artist}${made ? ", " + made : ""}</span>
+      <span class="tl-meta">${details}</span>
+    </span>
   `;
 
   const img = entry.querySelector("img");
-  img.addEventListener("load", () => img.classList.add("loaded"));
-  if (img.complete) img.classList.add("loaded");
+  const loaded = () => {
+    img.classList.add("loaded");
+    entry.classList.toggle("is-portrait", img.naturalHeight > img.naturalWidth);
+  };
+  img.addEventListener("load", loaded);
+  if (img.complete && img.naturalWidth) loaded();
 
   entry.addEventListener("click", () => Modal.open(list, list.indexOf(art)));
   return entry;
@@ -135,6 +131,7 @@ function render() {
   rail.innerHTML = "";
   track.innerHTML = "";
 
+  let onLeft = true; // paintings swap sides all the way down
   groups.forEach(({ era, items: eraItems }) => {
     const link = document.createElement("a");
     link.href = `#${era.id}`;
@@ -151,7 +148,11 @@ function render() {
     section.className = "tl-era";
     section.id = era.id;
     section.setAttribute("aria-label", era.name);
-    eraItems.forEach((item) => section.appendChild(renderEntry(item, list)));
+    eraItems.forEach((item) => {
+      const side = item.art.featured ? "featured" : onLeft ? "left" : "right";
+      if (!item.art.featured) onLeft = !onLeft;
+      section.appendChild(renderEntry(item, list, side));
+    });
     track.appendChild(section);
   });
 
@@ -194,7 +195,12 @@ function update() {
   const reached = sections.filter((s) => s.getBoundingClientRect().top <= window.innerHeight * 0.4);
   const active = (reached[reached.length - 1] || sections[0] || {}).id;
   rail.querySelectorAll("a").forEach((a) => {
-    if (a.dataset.era === active) a.setAttribute("aria-current", "true");
+    if (a.dataset.era === active) {
+      if (a.hasAttribute("aria-current")) return;
+      a.setAttribute("aria-current", "true");
+      // On phones the era names scroll sideways: keep the current one in view
+      rail.scrollTo({ left: a.offsetLeft - rail.offsetLeft - 20 });
+    }
     else a.removeAttribute("aria-current");
   });
 }
@@ -212,15 +218,19 @@ function requestUpdate() {
 window.addEventListener("scroll", requestUpdate, { passive: true });
 window.addEventListener("resize", requestUpdate);
 
-function setOrder(newest) {
-  newestFirst = newest;
-  orderNewest.setAttribute("aria-pressed", String(newest));
-  orderOldest.setAttribute("aria-pressed", String(!newest));
-  render();
+function showOrder() {
+  orderButton.innerHTML = newestFirst
+    ? 'Newest<span class="tl-order-word"> first</span> ↓'
+    : 'Oldest<span class="tl-order-word"> first</span> ↓';
+  orderButton.setAttribute("aria-label", `Order: ${newestFirst ? "newest" : "oldest"} first. Switch to ${newestFirst ? "oldest" : "newest"} first`);
 }
 
-orderNewest.addEventListener("click", () => setOrder(true));
-orderOldest.addEventListener("click", () => setOrder(false));
+orderButton.addEventListener("click", () => {
+  newestFirst = !newestFirst;
+  showOrder();
+  render();
+});
 
+showOrder();
 renderSummary();
 render();

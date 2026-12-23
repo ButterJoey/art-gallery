@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Hanken+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Hanken+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -45,26 +45,28 @@
 
   <header class="site-header">
     <a href="index.html" class="site-logo vv-mark" aria-label="Veni Vidi home"><span class="vv-rule"></span><span class="vv-line"><span>VENI</span><svg class="vv-chev" viewBox="0 0 120 116" aria-hidden="true"><polygon points="0,0 60,70 120,0 109.5,0 66.6,50 23.7,0"></polygon><polygon points="0,46 60,116 120,46 109.5,46 66.6,96 23.7,46"></polygon></svg><span>VIDI</span></span><span class="vv-rule"></span></a>
-    <nav class="site-nav" aria-label="Site">
-      <a href="#gallery">Gallery</a>
-      <a href="#timeline">Timeline</a>
-    </nav>
-  </header>
-
-  <div id="gallery" class="controls">
     <nav id="era-nav" class="era-nav" aria-label="Filter by era">
       <!-- Era buttons are inserted here by gallery.js -->
     </nav>
-    <input
-      type="text"
-      id="search-input"
-      class="search-input"
-      placeholder="Search by title or artist…"
-      aria-label="Search artworks"
-    >
-  </div>
+    <div class="site-tools">
+      <a href="#timeline" class="site-link">Timeline</a>
+      <button id="search-toggle" class="search-toggle" type="button" aria-label="Search" aria-expanded="false" aria-controls="search-bar">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"></circle><path d="M13 13l5 5"></path></svg>
+      </button>
+    </div>
+    <div id="search-bar" class="search-bar" hidden>
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="Search by title or artist…"
+        aria-label="Search artworks"
+        autocomplete="off"
+      >
+    </div>
+  </header>
 
-  <main>
+  <main id="gallery">
     <div id="gallery-wall" class="gallery-wall">
       <!-- Artwork tiles are inserted here by gallery.js -->
     </div>
@@ -81,11 +83,7 @@
       <nav id="tl-rail" class="tl-rail" aria-label="Jump to era">
         <!-- Era links are inserted here by timeline.js -->
       </nav>
-      <div class="tl-order" role="group" aria-label="Order">
-        <span class="tl-order-label">Order</span>
-        <button type="button" id="order-newest" aria-pressed="true">Newest first</button>
-        <button type="button" id="order-oldest" aria-pressed="false">Oldest first</button>
-      </div>
+      <button type="button" id="tl-order" class="tl-order"></button>
       <div class="tl-progress" aria-hidden="true"><span id="tl-progress-fill"></span></div>
     </div>
 
@@ -95,20 +93,21 @@
   </section>
 
   <!-- Modal / lightbox -->
-  <div id="modal-overlay" class="modal-overlay" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button id="modal-close" class="modal-close" aria-label="Close">&times;</button>
-      <button id="modal-prev" class="modal-nav modal-prev" aria-label="Previous artwork">&#8249;</button>
-      <button id="modal-next" class="modal-nav modal-next" aria-label="Next artwork">&#8250;</button>
-      <div class="modal-content">
-        <div class="modal-image-wrap">
-          <img id="modal-image" src="" alt="">
-        </div>
-        <div class="modal-text">
-          <h2 id="modal-title"></h2>
-          <p id="modal-meta" class="modal-meta"></p>
-          <div id="modal-description" class="modal-description"></div>
-        </div>
+  <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <button id="modal-close" class="modal-close" type="button">Close <span aria-hidden="true">✕</span></button>
+    <div class="modal-image-wrap">
+      <img id="modal-image" src="" alt="">
+    </div>
+    <div class="modal-side">
+      <div id="modal-text" class="modal-text" tabindex="-1">
+        <p id="modal-year" class="modal-year"></p>
+        <h2 id="modal-title"></h2>
+        <p id="modal-meta" class="modal-meta"></p>
+        <div id="modal-description" class="modal-description"></div>
+      </div>
+      <div id="modal-nav" class="modal-nav">
+        <button id="modal-prev" type="button"><span>← Previous</span><strong></strong></button>
+        <button id="modal-next" type="button"><span>Next →</span><strong></strong></button>
       </div>
     </div>
   </div>
